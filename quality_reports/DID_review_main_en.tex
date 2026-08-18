@@ -1,0 +1,108 @@
+\documentclass[11pt]{ctexart}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage[colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.8em}{}
+
+\title{\bfseries 论文 DID 模型设定标准化审查报告}
+\author{审查工具：review-min-skill（did-model-review）}
+\date{2026 年 7 月 31 日}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{ll}
+\toprule
+\textbf{审查对象} & \texttt{paper/main\_en.pdf}——《Digital Transformation and Firm Productivity: A Managed Workflow Demonstration》\\
+\textbf{审查工具} & \texttt{h\_skill/review-min-skill.md}（did-model-review）\\
+\textbf{审查日期} & 2026-07-31\\
+\textbf{判定结论} & \textbf{中风险（DID 识别风险）}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.5em}
+\noindent\textbf{重要限定：}本文为\textbf{合成数据工作流演示}，作者已在摘要与正文中明确声明其结果不构成真实企业或数字转型政策的因果证据。本报告仅按``真实实证论文规范要件''对论文\emph{可见展示内容}逐项核对。
+
+\section{论文概况（Evidence 提取）}
+
+\begin{longtable}{p{0.18\textwidth} p{0.62\textwidth} p{0.2\textwidth}}
+\toprule
+\textbf{维度} & \textbf{内容} & \textbf{证据位置}\\
+\midrule
+\endhead
+数据 & 合成企业-年份面板，2016--2024，360 家、3240 观测 & 第 3 节、\texttt{generate\_synthetic\_did.py}\\
+处理时点 & 处理组 2020 年起采用数字技术（单一队列，非交错） & 第 1 节、DGP\\
+处理/对照组 & 处理 = 采用倾向得分高于 58\% 分位（合成 DGP 定义） & DGP 脚本\\
+被解释变量 & $\log TFP$ & 第 3 节\\
+基准回归 & $\log TFP_{it}=\alpha_i+\lambda_t+\tau\,Digital_{it}+X_{it}'\beta+\varepsilon_{it}$ & 第 4 节、式(1)\\
+控制变量 & 资本密集度、出口份额、所有制 & 第 3、4 节\\
+固定效应 & 企业 + 年份 & 第 4 节\\
+聚类 & 企业层面（\texttt{firm\_id}） & 第 4 节、表脚注\\
+基准结果 & $0.1209^{***}$（0.0047），$R^2=0.961$ & Table 1、\texttt{stata\_did\_results.csv}\\
+事件研究 & 相对年 $-4,-3,-2,0,1,2,3,4$（基准组 $-1$） & 第 6 节、\texttt{stata\_event\_study.csv}\\
+安慰剂 & 仅 pre-2020 样本、虚拟 2018 处理，系数 0.0015（0.0074）$p=0.835$ & 第 7 节、\texttt{stata\_placebo\_results.csv}\\
+稳健性 & 更换控制变量、PSM 匹配样本、重跑诊断 & 第 8 节\\
+机制 & Matlab AI 采用成本-收益模型（$\phi\approx0.866$，采用份额 $\approx0.82$） & 第 9 节\\
+\bottomrule
+\end{longtable}
+
+\section{检查清单逐项判定}
+
+\begin{longtable}{c p{0.16\textwidth} p{0.13\textwidth} p{0.24\textwidth} p{0.28\textwidth}}
+\toprule
+\textbf{序号} & \textbf{检查项} & \textbf{判定} & \textbf{证据位置} & \textbf{风险说明 / 修改建议}\\
+\midrule
+\endhead
+1 & 政策冲击年份清晰、无错位 & 达标 & 第 1、4 节；DGP & 处理时点明确为 2020，单一队列无交错。\\
+2 & 处理组/对照组划分标准明确 & 达标 & DGP 脚本 & 分组规则由数据生成过程明确给定；真实数据论文需补充经济逻辑。\\
+3 & 平行趋势图 / 动态效应 + \textbf{系数联合检验} & 存疑 & 第 6 节 Fig.2、\texttt{stata\_event\_study.csv} & 事前各期系数均不显著（$-4$:0.0034、$-3$:0.0041、$-2$:0.0108），但\textbf{未汇报事前联合 F 检验}，且事前仅 3 期、窗口偏短。\newline 建议：补充 $H_0$: 事前各期系数联合为 0 的检验；条件允许时延长事前窗口。\\
+4 & 安慰剂检验 & 达标 & 第 7 节 & 虚拟 2018 处理系数 $\approx0$、$p=0.835$；可补充``随机分配处理组''式安慰剂增强稳健性。\\
+5 & 标准误聚类层级合理 & 达标 & 第 4 节、表脚注、\texttt{.do} 文件 & 聚类（企业）与处理单元一致，$n=3240$ 非小样本；小样本情形可考虑 wild bootstrap。\\
+6 & 多期交错 DID（异质性/负权重） & 达标（不适用） & 第 2 节、第 4 节 & \textbf{单一队列}（全部处理组 2020 采用），不构成交错 DID，无需 CSDID / Sun-Abraham / Bacon 分解；文献引用仅为背景。\\
+7 & 控制变量、固定效应有理论支撑 & 达标 & 第 3、4 节 & 企业+年份双向固定效应，控制变量纳入合理。\\
+8 & 样本窗口与清理规则说明 & 存疑 & 第 3 节 & 仅说明 2016--2024 面板，未报告缩尾/异常值/剔除规则。\newline 建议：补充数据清理说明。\\
+9 & 处理强度 / 第一阶段检验 & 存疑 & 第 9 节（仅机制模型） & 未见``数字采用 $\to$ 行为改变''的第一阶段回归；仅 Matlab 机制模型给出采用份额 $\approx0.82$。\newline 建议：增加第一阶段回归（如 digital $\to$ 研发/IT 投入）。\\
+10 & 排除同期混淆政策 & 存疑（不适用） & 全文未讨论 & 合成数据无真实政策环境，但未显式说明。\newline 建议：一句话声明``合成数据无同期政策干扰''。\\
+11 & 溢出效应 / SUTVA & 存疑 & 全文未讨论 & 未讨论处理对对照组间接影响；合成 DGP 为独立抽样，SUTVA 天然成立。\newline 建议：显式声明处理不影响对照组。\\
+\bottomrule
+\end{longtable}
+
+\noindent\textbf{判定统计：}达标 5 项；存疑 4 项；不适用 2 项（并入统计）；不达标 0 项。
+
+\section{风险等级综合判定}
+
+\begin{itemize}
+\item 关键项（平行趋势、聚类层级）均未达``不达标''，不构成高风险；
+\item 但\textbf{存疑 $\geq 3$ 项}（第 3、8、9、11 项），按 skill 规则 §6.2 判定为\textbf{中风险}；
+\item \textbf{重要限定}：本报告仅做文本/图表可见内容的形式合规检查（skill 边界 §5），不判定识别策略经济逻辑可信度；论文为合成数据演示、作者已声明无真实因果含义，故``中风险''应理解为``若按此规范撰写真实实证论文所需补齐的要点清单''，而非对真实数据结论的否定。
+\end{itemize}
+
+\section{修改建议汇总（按优先级）}
+
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{[高]} 补齐事件研究事前系数\textbf{联合检验}并给出 $p$ 值；有条件时延长事前窗口。
+\item \textbf{[高]} 补充\textbf{数据清理/样本窗口规则}说明（缩尾、异常值处理、观测保留标准）。
+\item \textbf{[中]} 增加\textbf{第一阶段（处理强度）检验}，验证``数字采用 $\to$ 可观测行为''的变化。
+\item \textbf{[中]} 显式声明 \textbf{SUTVA / 溢出} 与\textbf{同期混淆政策}假设（合成数据下可一句话带过）。
+\item \textbf{[低]} 安慰剂可扩展``随机分配处理组''版本；小样本情形注明 wild bootstrap。
+\item \textbf{[低]} 补充说明分组的经济逻辑（真实数据论文语境）。
+\end{enumerate}
+
+\section{边界说明}
+
+依据 skill §5：本次审查仅基于论文正文、表格、图表及项目输出文件（\texttt{output/}、\texttt{.do} 脚本）可见内容；未核验原始数据；图表解读限于图注与正文说明；不臆测未展示的数据。
+
+\end{document}

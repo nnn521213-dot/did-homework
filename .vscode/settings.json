@@ -1,0 +1,32 @@
+{
+  "files.associations": {
+    "*.do": "stata",
+    "*.m": "matlab",
+    "*.qmd": "quarto"
+  },
+  "python.terminal.activateEnvironment": true,
+  "jupyter.notebookFileRoot": "${workspaceFolder}",
+  "latex-workshop.latex.outDir": "%DIR%",
+  "latex-workshop.view.pdf.viewer": "tab",
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk",
+      "command": "latexmk",
+      "args": [
+        "-xelatex",
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "%DOC%"
+      ]
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "latexmk (xelatex)",
+      "tools": ["latexmk"]
+    }
+  ],
+  "stata-vscode.stataPath": "D:\\Program Files\\Stata18",
+  "stata-vscode.stataEdition": "mp"
+}
