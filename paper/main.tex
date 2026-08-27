@@ -41,6 +41,31 @@ The workflow produces a pre-treatment parallel-trend figure and a placebo test t
 \label{fig:parallel-trends}
 \end{figure}
 
+\section{Robustness Checks}\label{sec:robustness}
+
+To assess whether the baseline estimate is an artifact of specification, sampling, or measurement, we implement a series of standard and topic-specific checks on the synthetic panel. All results are reported for workflow demonstration only.
+
+\subsection{Standard robustness checks}
+\begin{itemize}
+  \item \textbf{Parallel trends (R1).} A joint $F$-test on the pre-treatment event-study coefficients ($t=-4,-3,-2$) fails to reject their joint insignificance ($F=1.48$, $p=0.687$), providing no evidence against parallel trends.
+  \item \textbf{Placebo (R2).} Assigning 500 random fake treatment years in the pre-period yields placebo estimates centered near zero (mean $-0.001$); the true estimate of 0.121 exceeds 100\% of the placebo distribution.
+  \item \textbf{Alternative outcome (R3).} Replacing $\log TFP$ with labor productivity leaves the digital coefficient positive and significant ($0.913$, $t=17.0$).
+  \item \textbf{Control variables (R4).} The coefficient is stable across specifications with no controls ($0.121$), baseline controls ($0.121$), and an added firm-size control ($0.121$).
+  \item \textbf{Clustering (R5).} The result remains significant when clustering by industry, province, or two-way (firm and year); the most conservative two-way cluster still yields $t=4.8$.
+  \item \textbf{Outliers (R6).} Winsorizing $\log TFP$ at the 1\%/99\% level barely changes the estimate ($0.117$).
+  \item \textbf{Sample (R7).} Excluding the electronics industry ($0.120$) or the extreme 5\% of firms ($0.125$) leaves the result unchanged; restricting the window to 2018--2022 lowers the coefficient to $0.082$, consistent with a dynamic treatment effect that accumulates over time.
+\end{itemize}
+
+\subsection{Topic-specific checks}
+\begin{itemize}
+  \item \textbf{Digital intensity (T1).} Using a continuous treatment intensity instead of the 0/1 indicator yields a significant positive coefficient ($0.047$, $t=6.7$), so the result is not driven by the binary measurement.
+  \item \textbf{Heterogeneity (T2).} The effect is positive and significant in all subgroups examined (industry, ownership, and size), with modest differences in magnitude.
+  \item \textbf{Mechanism (T3).} An interaction between digital adoption and managerial capability is positive but not significant ($t=1.27$); the data do not provide strong support for a capability-complementarity mechanism.
+  \item \textbf{Competing explanations (T4).} Absorbing industry-by-year fixed effects leaves the estimate at $0.128$ ($t=26.8$), so the baseline result is not driven by industry-level common shocks.
+\end{itemize}
+
+Together, these checks indicate that the baseline estimate is robust along identification, measurement, inference, and sampling dimensions. The insignificant capability-interaction should be interpreted as an unresolved mechanism rather than a negative result about digital transformation.
+
 \section{A Simple Theory Channel}
 
 The Matlab component formalizes a compact mechanism. A firm chooses digital intensity $x$ and obtains productivity gain
@@ -58,9 +83,15 @@ where $m$ is managerial capability, $\phi$ is the baseline productivity return t
 \label{fig:theory-model}
 \end{figure}
 
-\section{Draft Result Summary}
+\section{Results}
 
-In the synthetic data, digital transformation is associated with higher log productivity after adoption. The event-study output is designed to show small pre-treatment differences and growing post-adoption gains. The placebo test checks whether a fake pre-period treatment generates a similar effect. Because all data are simulated, the estimate should be read only as a workflow demonstration, not as a substantive claim about real-world digital transformation.
+In the synthetic panel, digital transformation is associated with an increase in $\log TFP$ of approximately $0.121$ (firm-clustered standard error $0.0047$, $t\approx 25.6$), corresponding to a treatment-effect estimate (ATT) of about 12\% for adopting firms. The event-study pattern shows small, statistically insignificant pre-treatment coefficients and growing post-adoption gains, consistent with a dynamic treatment effect that accumulates over time.
+
+The baseline result is robust across the identification, measurement, inference, and sampling checks described in Section~\ref{sec:robustness}. These checks are diagnostics: the parallel-trends test provides no evidence against the identifying assumption but does not prove it, and because all data are simulated, the estimates should be read only as workflow demonstrations rather than substantive evidence about real firms.
+
+\subsection{Discussion and limitations}
+
+The main limitations are the synthetic nature of the data and the unresolved mechanism: the capability-complementarity interaction is not statistically significant, and industry-by-year fixed effects do not exhaust all possible confounders (for example, province-by-year shocks are not separately absorbed). Parallel trends is an identification diagnostic, not a proof; in this demonstration, statistical significance should not be equated with causal effects.
 
 \section{Reproducibility Note}
 
