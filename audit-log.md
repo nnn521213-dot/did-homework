@@ -72,7 +72,16 @@ Institutio
 - 拒绝或修改的输出：未改动 LaTeX 源文件和转换脚本；继续使用 python-docx 而非 Pandoc，以保留中文字体、字号、表格和图片格式控制
 - 验证方式：运行 python scripts/convert_zh_paper_to_word.py；运行 python -m py_compile scripts/convert_zh_paper_to_word.py；确认 paper/main_zh_word.docx 非空；运行 unzip -t paper/main_zh_word.docx；使用 python-docx 确认文档包含 48 个段落、1 个表格和 3 张图片
 - 研究者判断：重新导出的 Word 文件可作为 main_zh.tex 的中文期刊格式 Word 版本；作者说明仍采用星号加脚注式段落呈现
-  
 
+## 2026-08-27 Part B：设计 robustness-check Skill 并与裸 Prompt 对比
 
-  what are you doing 
+- 工具：GitHub Copilot / VS Code / linearmodels
+- 任务：把 Part A 的 DID 稳健性检验流程固化为可复用 Skill（六模块 + 如何迁移），并完成 R1–R7、T1–T4 全部检验
+- 接受的输出：`.claude/skills/robustness-check/SKILL.md`（六模块：触发条件/背景知识/工作步骤/检查清单/边界条件/验证方式 + "如何迁移"）；`output/robustness_summary.md` 汇总表；`output/r1_event_study_results.csv`、`output/r2_placebo_results.csv`、`output/r3_labor_productivity_results.csv`、`output/r4_r7_summary.csv`
+- 拒绝或修改的输出：不硬编码本项目变量名/路径（Skill 用占位符 + 先读数据自识别）；不把合成数据结果写成真实因果证据；T3 机制不显著时如实报告为空结果，不夸大
+- **Skill vs 裸 Prompt 对比（以 R2 安慰剂为例）**：
+  - 裸 Prompt（"帮我做个安慰剂检验看结果稳不稳"）的问题：① 没有明确验证标准（不知道"伪估计≈0、真实估计在分布外"才算通过）；② 可能漏掉关键步骤（如与真实估计 0.121 对比）；③ 边界不清（可能把合成数据结果写成真实因果）；④ 变量名硬编码，换个数据就用不了；⑤ 不强制存 Prompt 与观察，不可审计
+  - Skill 版本（遵循 SKILL.md 第 3–6 节）：① 内置验证标准与判断阈值；② 检查清单保证不漏项；③ 边界条件内置（合成数据、空结果如实报）；④ 第 1 步先读数据自识别 y/D/id/t，可迁移；⑤ 第 4 步强制每项存 Markdown，可审计
+  - 差异本质：裸 Prompt 靠"每次提醒"；Skill 是"制度内置"——把好的做法固化成流程，降低对使用者记忆的依赖
+- 验证方式：R1–R7 与 T1–T4 全部运行通过并输出结果文件；sanity check 复现主回归 0.1209/0.0047；git 提交 ec3e0c2、4d93078
+- 研究者判断：Skill 把 Part A 的隐性经验显性化为可复用制度；T3 的空结果如实记录，体现对合成数据边界的尊重
